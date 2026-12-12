@@ -19,6 +19,13 @@ button{border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:poin
 .progress{height:10px;background:#f1f5f9;border-radius:999px;overflow:hidden;margin:8px 0 4px}
 .progress>div{height:100%;background:var(--accent);width:0%;transition:width .3s}
 .progress-text{font-size:13px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 4px}
+.stat{border-radius:12px;padding:8px 10px;text-align:center;border:1px solid var(--line)}
+.stat b{display:block;font-size:24px;line-height:1.1}
+.stat span{font-size:12px;font-weight:700}
+.stat.ok{background:#dcfce7;border-color:#86efac;color:#166534}
+.stat.bad{background:#fee2e2;border-color:#fca5a5;color:#991b1b}
+.stat.empty{background:#f8fafc;color:#475569}
 .success{display:none;background:#dcfce7;border:1px solid #86efac;color:#166534;padding:10px 12px;border-radius:12px;margin-top:10px;font-weight:700}
 .success.show{display:block}
 .grid-wrap{overflow-x:auto;padding:4px}
@@ -64,6 +71,11 @@ button{border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:poin
         <button class="btn-light" id="btn-print">🖨 Печать / PDF</button>
       </div>
       <div class="progress"><div id="progress-bar"></div></div>
+      <div class="stats">
+        <div class="stat ok"><b id="stat-ok">0</b><span>✓ верных букв</span></div>
+        <div class="stat bad"><b id="stat-bad">0</b><span>✗ неверных букв</span></div>
+        <div class="stat empty"><b id="stat-empty">0</b><span>□ пустых клеток</span></div>
+      </div>
       <div class="progress-text" id="progress-text">0 / 0 букв</div>
       <div class="success" id="success">🎉 Отлично! Кроссворд полностью решён.</div>
       <div class="grid-wrap"><div class="cw-grid" id="grid"></div></div>
@@ -133,7 +145,7 @@ function focusFirst(){ const cw=getCW(),st=initState(cw.id),cells=placementCells
 function focusNext(){ const cw=getCW(),st=initState(cw.id),cells=placementCells(cw.placements[st.selected]),a=document.activeElement; if(!a||a.tagName!=="INPUT")return; const i=cells.findIndex(c=>c.x==+a.dataset.x&&c.y==+a.dataset.y); if(i>=0&&i<cells.length-1) refocus(cells[i+1].x,cells[i+1].y); }
 function focusPrev(){ const cw=getCW(),st=initState(cw.id),cells=placementCells(cw.placements[st.selected]),a=document.activeElement; if(!a||a.tagName!=="INPUT")return; const i=cells.findIndex(c=>c.x==+a.dataset.x&&c.y==+a.dataset.y); if(i>0){ const p=cells[i-1]; refocus(p.x,p.y); const el=document.querySelector(`input[data-x="${p.x}"][data-y="${p.y}"]`); if(el){el.value="";st.values[cellKey(p.x,p.y)]="";updateProgress();} } }
 function moveArrow(x,y,k){ const cmap=cellMap(getCW()); let nx=x,ny=y; if(k==="ArrowRight")nx++; if(k==="ArrowLeft")nx--; if(k==="ArrowUp")ny--; if(k==="ArrowDown")ny++; if(cmap[cellKey(nx,ny)])refocus(nx,ny); }
-function updateProgress(){ const cw=getCW(),st=initState(cw.id),total=cw.cells.length; let corr=0; cw.cells.forEach(c=>{ const v=st.values[cellKey(c.x,c.y)]||""; if(v&&v.toLowerCase()===c.letter.toLowerCase())corr++; }); document.getElementById("progress-bar").style.width=(total?Math.round(corr/total*100):0)+"%"; document.getElementById("progress-text").textContent=`${corr} / ${total} букв верно`; document.getElementById("success").classList.toggle("show",corr===total&&total>0); }
+function updateProgress(){ const cw=getCW(),st=initState(cw.id),total=cw.cells.length; let corr=0,bad=0,empty=0; cw.cells.forEach(c=>{ const v=st.values[cellKey(c.x,c.y)]||""; if(!v) empty++; else if(v.toLowerCase()===c.letter.toLowerCase()) corr++; else bad++; }); document.getElementById("progress-bar").style.width=(total?Math.round(corr/total*100):0)+"%"; document.getElementById("stat-ok").textContent=corr; document.getElementById("stat-bad").textContent=bad; document.getElementById("stat-empty").textContent=empty; document.getElementById("progress-text").textContent=`Верно ${corr} из ${total} букв (${total?Math.round(corr/total*100):0}%)`; document.getElementById("success").classList.toggle("show",corr===total&&total>0); }
 document.getElementById("btn-check").onclick=()=>{initState(currentId).checked=true;renderCrossword();};
 document.getElementById("btn-reveal").onclick=()=>{const cw=getCW(),st=initState(cw.id);cw.cells.forEach(c=>st.values[cellKey(c.x,c.y)]=c.letter.toUpperCase());st.checked=true;renderCrossword();};
 document.getElementById("btn-clear").onclick=()=>{const st=initState(currentId);st.values={};st.checked=false;renderCrossword();};
