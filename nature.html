@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lake & Animals — Озеро и животные — B1 Crossword (RU)</title>
+<style>
+:root{--accent:#22c55e;--bg:#fff7ed;--card:#fff;--ink:#1e293b;--muted:#64748b;--line:#e2e8f0}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 4px 18px rgba(15,23,42,.05)}
+.layout{display:grid;grid-template-columns:minmax(320px,560px) 1fr;gap:18px;align-items:start}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+button{border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer;font-size:14px}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-light{background:#f1f5f9;color:#1e293b;border:1px solid var(--line)}
+.progress{height:10px;background:#f1f5f9;border-radius:999px;overflow:hidden;margin:8px 0 4px}
+.progress>div{height:100%;background:var(--accent);width:0%;transition:width .3s}
+.progress-text{font-size:13px;color:var(--muted)}
+.counters{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.cnt{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;border:1px solid var(--line)}
+.cnt.ok{background:#dcfce7;color:#166534;border-color:#86efac}
+.cnt.bad{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
+.cnt.empty{background:#f1f5f9;color:#475569}
+.success{display:none;background:#dcfce7;border:1px solid #86efac;color:#166534;padding:10px 12px;border-radius:12px;margin-top:10px;font-weight:700}
+.success.show{display:block}
+.grid-wrap{overflow-x:auto;padding:4px}
+.cw-grid{display:grid;gap:3px;margin:0 auto}
+.cell{position:relative;aspect-ratio:1/1}
+.cell.black{background:#1e293b;border-radius:6px}
+.cell input{width:100%;height:100%;text-align:center;font-size:clamp(13px,2vw,19px);font-weight:800;text-transform:uppercase;border:1.5px solid #cbd5e1;border-radius:6px;background:#fff;color:#0f172a;outline:none;padding:0}
+.cell input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(245,158,11,.25)}
+.cell.highlight input{background:#fef3c7;border-color:#f59e0b}
+.cell.correct input{background:#dcfce7;border-color:#22c55e;color:#166534}
+.cell.incorrect input{background:#fee2e2;border-color:#ef4444;color:#991b1b}
+.cell .num{position:absolute;top:2px;left:4px;font-size:9px;font-weight:700;color:#64748b;pointer-events:none}
+.clues h3{margin:14px 0 8px;font-size:16px}
+.clue{display:flex;gap:10px;padding:9px 10px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;cursor:pointer;background:#fff}
+.clue.selected{border-color:var(--accent);background:#fffbeb}
+.clue .n{flex:0 0 34px;font-weight:800;color:var(--accent)}
+.clue .en{font-weight:600}
+.clue .len{margin-left:auto;color:#94a3b8;font-size:12px;white-space:nowrap}
+.hint{font-size:13px;color:var(--muted);background:#f8fafc;border:1px dashed #cbd5e1;padding:10px 12px;border-radius:12px;margin-top:10px}
+.vocab{margin-top:18px}
+.vocab table{width:100%;border-collapse:collapse;font-size:14px}
+.vocab th,.vocab td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left}
+.vocab th{background:#f8fafc}
+.vocab .word{font-weight:800}
+#print-area{display:none}
+@media print{body{background:#fff}.no-print{display:none!important}#print-area{display:block!important}@page{margin:14mm}}
+.print-page{page-break-after:always;padding:6px 0}
+.print-grid{border-collapse:collapse;margin:12px 0}
+.print-grid td{width:24px;height:24px;border:1px solid #94a3b8;text-align:center;font-weight:700;font-size:13px;text-transform:uppercase}
+.print-grid td.black{background:#1e293b;border-color:#1e293b}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="layout no-print">
+    <div class="card">
+      <h2 id="cw-title" style="margin:0">—</h2>
+      <p id="cw-sub" style="color:var(--muted);margin:4px 0 12px;font-size:14px">—</p>
+      <div class="controls">
+        <button class="btn-primary" id="btn-check">✓ Проверить</button>
+        <button class="btn-light" id="btn-reveal">Показать ответы</button>
+        <button class="btn-light" id="btn-clear">Очистить</button>
+        <button class="btn-light" id="btn-print">🖨 Печать / PDF</button>
+      </div>
+      <div class="progress"><div id="progress-bar"></div></div>
+      <div class="progress-text" id="progress-text">0 / 0 букв</div>
+      <div class="counters"><span class="cnt ok" id="cnt-ok">✓ 0 верно</span><span class="cnt bad" id="cnt-bad">✗ 0 неверно</span><span class="cnt empty" id="cnt-empty">○ 0 пусто</span></div>
+      <div class="success" id="success">🎉 Отлично! Кроссворд полностью решён.</div>
+      <div class="grid-wrap"><div class="cw-grid" id="grid"></div></div>
+      <div class="hint">Подсказки — на английском, слова в сетке — на русском. Вводи буквы на русском. Буква «ё» пишется как «е».</div>
+    </div>
+    <div class="card clues" id="clues-card">
+      <h2 style="margin:0 0 4px">Clues</h2>
+      <p style="color:var(--muted);margin:0 0 6px;font-size:14px">Click a clue to choose the word • Кликни по подсказке</p>
+      <div id="clues"></div>
+      <div class="vocab" id="vocab"></div>
+    </div>
+  </div>
+</div>
+<div id="print-area"></div>
+<script>
+const CROSSWORDS = [{"id": "nature", "title": "Lake & Animals", "title_ru": "Озеро и животные", "emoji": "🐸", "color": "#22c55e", "width": 13, "height": 11, "cells": [{"x": 0, "y": 0, "letter": "в", "number": 1}, {"x": 1, "y": 0, "letter": "о", "number": 2}, {"x": 2, "y": 0, "letter": "д", "number": null}, {"x": 3, "y": 0, "letter": "а", "number": null}, {"x": 8, "y": 0, "letter": "з", "number": 3}, {"x": 9, "y": 0, "letter": "л", "number": 4}, {"x": 10, "y": 0, "letter": "о", "number": null}, {"x": 11, "y": 0, "letter": "й", "number": null}, {"x": 1, "y": 1, "letter": "з", "number": null}, {"x": 9, "y": 1, "letter": "я", "number": null}, {"x": 1, "y": 2, "letter": "е", "number": null}, {"x": 4, "y": 2, "letter": "с", "number": 5}, {"x": 9, "y": 2, "letter": "г", "number": null}, {"x": 1, "y": 3, "letter": "р", "number": null}, {"x": 4, "y": 3, "letter": "о", "number": null}, {"x": 6, "y": 3, "letter": "ф", "number": 6}, {"x": 7, "y": 3, "letter": "о", "number": null}, {"x": 8, "y": 3, "letter": "к", "number": null}, {"x": 9, "y": 3, "letter": "у", "number": null}, {"x": 10, "y": 3, "letter": "с", "number": null}, {"x": 0, "y": 4, "letter": "с", "number": 7}, {"x": 1, "y": 4, "letter": "о", "number": null}, {"x": 2, "y": 4, "letter": "б", "number": null}, {"x": 3, "y": 4, "letter": "а", "number": null}, {"x": 4, "y": 4, "letter": "к", "number": null}, {"x": 5, "y": 4, "letter": "а", "number": null}, {"x": 9, "y": 4, "letter": "ш", "number": null}, {"x": 4, "y": 5, "letter": "р", "number": null}, {"x": 7, "y": 5, "letter": "т", "number": 8}, {"x": 9, "y": 5, "letter": "к", "number": null}, {"x": 12, "y": 5, "letter": "щ", "number": 9}, {"x": 3, "y": 6, "letter": "в", "number": 10}, {"x": 4, "y": 6, "letter": "о", "number": null}, {"x": 5, "y": 6, "letter": "с", "number": null}, {"x": 6, "y": 6, "letter": "п", "number": null}, {"x": 7, "y": 6, "letter": "и", "number": null}, {"x": 8, "y": 6, "letter": "т", "number": null}, {"x": 9, "y": 6, "letter": "а", "number": null}, {"x": 10, "y": 6, "letter": "н", "number": null}, {"x": 11, "y": 6, "letter": "и", "number": null}, {"x": 12, "y": 6, "letter": "е", "number": null}, {"x": 4, "y": 7, "letter": "в", "number": null}, {"x": 7, "y": 7, "letter": "н", "number": null}, {"x": 12, "y": 7, "letter": "н", "number": null}, {"x": 4, "y": 8, "letter": "и", "number": null}, {"x": 7, "y": 8, "letter": "а", "number": null}, {"x": 10, "y": 8, "letter": "д", "number": 11}, {"x": 11, "y": 8, "letter": "н", "number": null}, {"x": 12, "y": 8, "letter": "о", "number": null}, {"x": 4, "y": 9, "letter": "щ", "number": null}, {"x": 12, "y": 9, "letter": "к", "number": null}, {"x": 1, "y": 10, "letter": "б", "number": 12}, {"x": 2, "y": 10, "letter": "е", "number": null}, {"x": 3, "y": 10, "letter": "р", "number": null}, {"x": 4, "y": 10, "letter": "е", "number": null}, {"x": 5, "y": 10, "letter": "г", "number": null}], "placements": [{"word": "вода", "x": 0, "y": 0, "dir": "across", "en": "You drink it every day, it has no colour", "number": 1}, {"word": "озеро", "x": 1, "y": 0, "dir": "down", "en": "A big water, but not the sea", "number": 2}, {"word": "злой", "x": 8, "y": 0, "dir": "across", "en": "Not kind, angry", "number": 3}, {"word": "лягушка", "x": 9, "y": 0, "dir": "down", "en": "A small green animal that jumps", "number": 4}, {"word": "сокровище", "x": 4, "y": 2, "dir": "down", "en": "Very much money or gold", "number": 5}, {"word": "фокус", "x": 6, "y": 3, "dir": "across", "en": "A funny trick", "number": 6}, {"word": "собака", "x": 0, "y": 4, "dir": "across", "en": "An animal that lives with people and barks", "number": 7}, {"word": "тина", "x": 7, "y": 5, "dir": "down", "en": "Green plants in the water", "number": 8}, {"word": "щенок", "x": 12, "y": 5, "dir": "down", "en": "A baby dog", "number": 9}, {"word": "воспитание", "x": 3, "y": 6, "dir": "across", "en": "Teaching a child or an animal", "number": 10}, {"word": "дно", "x": 10, "y": 8, "dir": "across", "en": "The lowest part of a lake or a river", "number": 11}, {"word": "берег", "x": 1, "y": 10, "dir": "across", "en": "The land near the water", "number": 12}]}];
+let currentId = CROSSWORDS[0].id;
+let state = {};
+function initState(id){ if(!state[id]) state[id]={values:{},selected:0,checked:false}; return state[id]; }
+function getCW(){ return CROSSWORDS.find(c=>c.id===currentId); }
+function cellKey(x,y){ return x+","+y; }
+function placementCells(p){ const a=[]; for(let i=0;i<p.word.length;i++) a.push(p.dir==="across"?{x:p.x+i,y:p.y}:{x:p.x,y:p.y+i}); return a; }
+function cellMap(cw){ const m={}; cw.cells.forEach(c=>m[cellKey(c.x,c.y)]=c); return m; }
+function renderCrossword(){
+  const cw=getCW(); const st=initState(cw.id);
+  document.getElementById("cw-title").textContent=cw.emoji+" "+cw.title;
+  document.getElementById("cw-sub").textContent=cw.title_ru+" • "+cw.placements.length+" слов • "+cw.cells.length+" букв • Clues in English, answers in Russian";
+  document.getElementById("success").classList.remove("show");
+  const grid=document.getElementById("grid");
+  grid.style.gridTemplateColumns=`repeat(${cw.width}, minmax(0,1fr))`;
+  grid.style.maxWidth=Math.min(560,cw.width*38)+"px";
+  grid.innerHTML="";
+  const cmap=cellMap(cw);
+  const sel=cw.placements[st.selected]||cw.placements[0];
+  const selSet=new Set(placementCells(sel).map(c=>cellKey(c.x,c.y)));
+  for(let y=0;y<cw.height;y++) for(let x=0;x<cw.width;x++){
+    const key=cellKey(x,y); const cell=cmap[key]; const div=document.createElement("div");
+    if(!cell){ div.className="cell black"; grid.appendChild(div); }
+    else{
+      div.className="cell"; if(selSet.has(key)) div.classList.add("highlight");
+      const val=st.values[key]||"";
+      if(st.checked&&val) div.classList.add(val.toLowerCase()===cell.letter.toLowerCase()?"correct":"incorrect");
+      const input=document.createElement("input");
+      input.value=val; input.maxLength=1; input.autocomplete="off"; input.dataset.x=x; input.dataset.y=y; input.lang="ru";
+      if(cell.number){ const n=document.createElement("span"); n.className="num"; n.textContent=cell.number; div.appendChild(n); }
+      div.appendChild(input);
+      input.addEventListener("click",()=>onCellClick(x,y));
+      input.addEventListener("focus",()=>onCellClick(x,y,true));
+      input.addEventListener("input",e=>{ let v=e.target.value.replace(/[^a-zA-Zа-яА-ЯёЁ]/g,"").toUpperCase(); e.target.value=v; st.values[key]=v; st.checked=false; clearMarks(); updateProgress(); if(v) focusNext(); });
+      input.addEventListener("keydown",e=>{ if(e.key==="Backspace"&&!e.target.value){ focusPrev(); e.preventDefault(); } if(["ArrowRight","ArrowLeft","ArrowUp","ArrowDown"].includes(e.key)){ e.preventDefault(); moveArrow(x,y,e.key); } });
+      grid.appendChild(div);
+    }
+  }
+  const cluesEl=document.getElementById("clues"); cluesEl.innerHTML="";
+  function addGroup(t,list){ if(!list.length)return; const h=document.createElement("h3"); h.textContent=t; cluesEl.appendChild(h); list.forEach(p=>{ const idx=cw.placements.indexOf(p); const d=document.createElement("div"); d.className="clue"+(idx===st.selected?" selected":""); d.innerHTML=`<span class="n">${p.number}</span><span><span class="en">${p.en}</span></span><span class="len">(${p.word.length})</span>`; d.onclick=()=>{st.selected=idx; renderCrossword(); focusFirst();}; cluesEl.appendChild(d); }); }
+  addGroup("Across →",cw.placements.filter(p=>p.dir==="across"));
+  addGroup("Down ↓",cw.placements.filter(p=>p.dir==="down"));
+  let vh=`<h3>📚 Vocabulary</h3><table><tr><th>Слово (RU)</th><th>Clue (EN)</th></tr>`;
+  [...cw.placements].sort((a,b)=>a.word.localeCompare(b.word)).forEach(p=>vh+=`<tr><td class="word">${p.word}</td><td>${p.en}</td></tr>`);
+  vh+=`</table>`; document.getElementById("vocab").innerHTML=vh;
+  updateProgress(); buildPrint();
+}
+function clearMarks(){ document.querySelectorAll(".cell.correct,.cell.incorrect").forEach(e=>e.classList.remove("correct","incorrect")); }
+function onCellClick(x,y,fromFocus){ const cw=getCW(),st=initState(cw.id),key=cellKey(x,y); const cont=cw.placements.map((p,i)=>({p,i})).filter(o=>placementCells(o.p).some(c=>cellKey(c.x,c.y)===key)); if(!cont.length)return; if(cont.length===1){ if(st.selected!==cont[0].i){st.selected=cont[0].i;renderCrossword();refocus(x,y);} } else { const other=cont.find(o=>o.i!==st.selected); if(other&&!fromFocus){st.selected=other.i;renderCrossword();refocus(x,y);} else if(other&&fromFocus&&!cont.some(o=>o.i===st.selected)){st.selected=cont[0].i;renderCrossword();refocus(x,y);} } }
+function refocus(x,y){ const el=document.querySelector(`input[data-x="${x}"][data-y="${y}"]`); if(el){el.focus();el.select();} }
+function focusFirst(){ const cw=getCW(),st=initState(cw.id),cells=placementCells(cw.placements[st.selected]); for(const c of cells) if(!st.values[cellKey(c.x,c.y)]){refocus(c.x,c.y);return;} refocus(cells[0].x,cells[0].y); }
+function focusNext(){ const cw=getCW(),st=initState(cw.id),cells=placementCells(cw.placements[st.selected]),a=document.activeElement; if(!a||a.tagName!=="INPUT")return; const i=cells.findIndex(c=>c.x==+a.dataset.x&&c.y==+a.dataset.y); if(i>=0&&i<cells.length-1) refocus(cells[i+1].x,cells[i+1].y); }
+function focusPrev(){ const cw=getCW(),st=initState(cw.id),cells=placementCells(cw.placements[st.selected]),a=document.activeElement; if(!a||a.tagName!=="INPUT")return; const i=cells.findIndex(c=>c.x==+a.dataset.x&&c.y==+a.dataset.y); if(i>0){ const p=cells[i-1]; refocus(p.x,p.y); const el=document.querySelector(`input[data-x="${p.x}"][data-y="${p.y}"]`); if(el){el.value="";st.values[cellKey(p.x,p.y)]="";updateProgress();} } }
+function moveArrow(x,y,k){ const cmap=cellMap(getCW()); let nx=x,ny=y; if(k==="ArrowRight")nx++; if(k==="ArrowLeft")nx--; if(k==="ArrowUp")ny--; if(k==="ArrowDown")ny++; if(cmap[cellKey(nx,ny)])refocus(nx,ny); }
+function updateProgress(){ const cw=getCW(),st=initState(cw.id),total=cw.cells.length; let corr=0,wrong=0,empty=0; cw.cells.forEach(c=>{ const v=(st.values[cellKey(c.x,c.y)]||"").toLowerCase(); if(!v) empty++; else if(v===c.letter.toLowerCase()) corr++; else wrong++; }); document.getElementById("progress-bar").style.width=(total?Math.round(corr/total*100):0)+"%"; document.getElementById("progress-text").textContent=`${corr} / ${total} букв верно`; document.getElementById("cnt-ok").textContent=`✓ ${corr} верно`; document.getElementById("cnt-bad").textContent=`✗ ${wrong} неверно`; document.getElementById("cnt-empty").textContent=`○ ${empty} пусто`; document.getElementById("success").classList.toggle("show",corr===total&&total>0); }
+document.getElementById("btn-check").onclick=()=>{initState(currentId).checked=true;renderCrossword();};
+document.getElementById("btn-reveal").onclick=()=>{const cw=getCW(),st=initState(cw.id);cw.cells.forEach(c=>st.values[cellKey(c.x,c.y)]=c.letter.toUpperCase());st.checked=true;renderCrossword();};
+document.getElementById("btn-clear").onclick=()=>{const st=initState(currentId);st.values={};st.checked=false;renderCrossword();};
+document.getElementById("btn-print").onclick=()=>window.print();
+function buildPrint(){ const cw=getCW(),cmap=cellMap(cw); let h=`<div class="print-page"><h2>${cw.emoji} ${cw.title} — ${cw.title_ru}</h2><p>Имя: __________________ Дата: __________</p><table class="print-grid">`; for(let y=0;y<cw.height;y++){h+="<tr>";for(let x=0;x<cw.width;x++){const c=cmap[cellKey(x,y)];h+=c?`<td>${c.number?`<span style="font-size:8px;vertical-align:top">${c.number}</span>`:""}</td>`:`<td class="black"></td>`;}h+="</tr>";} h+=`</table><b>Across</b><ol>`; cw.placements.filter(p=>p.dir==="across").forEach(p=>h+=`<li><b>${p.number}.</b> ${p.en} — ${p.word.length} букв</li>`); h+=`</ol><b>Down</b><ol>`; cw.placements.filter(p=>p.dir==="down").forEach(p=>h+=`<li><b>${p.number}.</b> ${p.en} — ${p.word.length} букв</li>`); h+=`</ol></div><div class="print-page"><h2>🔑 Ответы: ${cw.title}</h2><table class="print-grid">`; for(let y=0;y<cw.height;y++){h+="<tr>";for(let x=0;x<cw.width;x++){const c=cmap[cellKey(x,y)];h+=c?`<td>${c.letter.toUpperCase()}</td>`:`<td class="black"></td>`;}h+="</tr>";} h+=`</table><ol>`; cw.placements.forEach(p=>h+=`<li><b>${p.number} ${p.dir}:</b> ${p.word.toUpperCase()} — ${p.en}</li>`); h+=`</ol></div>`; document.getElementById("print-area").innerHTML=h; }
+renderCrossword();
+</script>
+</body>
+</html>
